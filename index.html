@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101a31">
+<meta name="description" content="ATMOS — красивая погода в реальном времени">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>ATMOS — Погода</title>
+<style>
+:root{color-scheme:dark;--glass:#ffffff12;--line:#ffffff20;--muted:#ffffff9c}
+*{box-sizing:border-box}body{margin:0;background:#101a31;color:white;font:15px Inter,system-ui,-apple-system,sans-serif;min-height:100vh}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+.app{position:relative;max-width:680px;margin:auto;min-height:100vh;overflow:hidden;padding:calc(18px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom))}
+.scene{position:fixed;inset:0;z-index:0;background:linear-gradient(180deg,#263f70,#6489ad 52%,#d19a87);transition:background 1.3s}
+.scene.day{background:linear-gradient(180deg,#2874a9,#83bfd8 65%,#d8d8ca)}.scene.dawn{background:linear-gradient(180deg,#34496f,#c17c83 62%,#edb68d)}.scene.night{background:linear-gradient(180deg,#080e26,#18264b 65%,#39445e)}.scene.rainy{background:linear-gradient(180deg,#25384d,#506477 65%,#77899a)}
+.sun{position:absolute;width:108px;height:108px;border-radius:50%;top:18%;left:calc(50% - 54px);background:#fff0b5;box-shadow:0 0 70px 20px #ffdb9b80;transition:opacity 1s}.night .sun{opacity:0}
+.moon{position:absolute;top:17%;left:calc(50% - 40px);font-size:72px;opacity:0;filter:drop-shadow(0 0 28px #fff)}.night .moon{opacity:1}
+.stars{position:absolute;inset:0;opacity:0;background-image:radial-gradient(2px 2px at 15% 13%,white 80%,transparent),radial-gradient(2px 2px at 72% 21%,white 80%,transparent),radial-gradient(1px 1px at 44% 34%,white 80%,transparent),radial-gradient(2px 2px at 90% 39%,white 80%,transparent),radial-gradient(1px 1px at 25% 44%,white 80%,transparent)}.night .stars{opacity:.9}
+.cloud{position:absolute;top:33%;left:7%;font-size:64px;opacity:.42;animation:drift 24s ease-in-out infinite alternate}.cloud.two{top:43%;left:auto;right:5%;font-size:48px;animation-duration:19s}@keyframes drift{to{transform:translateX(65px)}}
+.rain{position:absolute;inset:0;opacity:0;pointer-events:none;background:repeating-linear-gradient(105deg,transparent 0 18px,#ffffff70 19px,#ffffff70 20px,transparent 21px 39px);animation:rain .55s linear infinite}.rain.on{opacity:.38}@keyframes rain{to{background-position:0 39px}}
+.content{position:relative;z-index:2}.top{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:800;letter-spacing:.25em;font-size:14px}.live{font-size:10px;letter-spacing:.12em;background:#ffffff18;border:1px solid var(--line);border-radius:30px;padding:8px 11px}
+.cityline{display:flex;justify-content:space-between;align-items:start;margin-top:30px}.eyebrow{font-size:10px;letter-spacing:.18em;color:var(--muted)}.city{font-size:21px;font-weight:650;margin-top:5px}.date,.muted{color:var(--muted);font-size:12px;margin-top:5px}
+.search{display:flex;gap:8px;margin-top:18px}.search input{min-width:0;flex:1;background:#ffffff13;border:1px solid var(--line);border-radius:13px;padding:12px;outline:none}.btn{border:1px solid var(--line);background:#ffffff1c;border-radius:13px;padding:10px 13px}.refresh{width:42px;height:42px;border-radius:50%;background:#ffffff16;border:1px solid var(--line);font-size:20px}
+.hero{text-align:center;margin-top:38px}.condition{color:var(--muted)}.temp{font-size:100px;line-height:1.04;font-weight:250;letter-spacing:-8px;margin-top:4px}.feels{color:var(--muted);font-size:13px;margin-top:8px}.highlow{display:flex;justify-content:center;gap:22px;margin-top:16px}
+.glass,.panel{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:20px}.timecard{padding:16px;margin-top:28px}.sectionhead{font-size:14px;font-weight:650;display:flex;justify-content:space-between;align-items:center}.range{width:100%;accent-color:white;margin:17px 0 5px}.scale{display:flex;justify-content:space-between;color:var(--muted);font-size:10px}.quick{display:flex;gap:7px;margin-top:14px}.quick button{flex:1;padding:9px 5px;font-size:12px}
+section{margin-top:25px}.hours{display:flex;gap:8px;overflow-x:auto;padding:12px 0 5px;scrollbar-width:thin}.hour{min-width:68px;text-align:center;padding:12px 7px;border-radius:16px;background:#ffffff10}.hour:first-child{background:#ffffff27;border:1px solid #ffffff36}.icon{font-size:24px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.panel{padding:14px}.metric-label{color:var(--muted);font-size:12px}.metric-value{font-size:25px;margin-top:10px}.metric-note{color:var(--muted);font-size:11px;margin-top:5px}
+.sunrow{display:flex;justify-content:space-between;align-items:center;margin-top:18px}.sunvalue{font-size:21px;margin-top:5px}.bar{height:6px;border-radius:9px;background:#ffffff20;margin-top:16px;overflow:hidden}.bar>div{height:100%;background:linear-gradient(90deg,#ffb46b,#fff0b5,#ff9e68);width:0}
+.dayrow{display:grid;grid-template-columns:1fr 32px 1fr 1fr;align-items:center;padding:13px 0;border-bottom:1px solid #ffffff19;font-size:13px}.dayrow .right{text-align:right}.footer{text-align:center;color:#ffffff80;font-size:10px;margin:28px 0 8px}
+.message{font-size:12px;color:var(--muted);margin-top:9px;min-height:16px}.hidden{display:none!important}
+@media(min-width:600px){.app{padding-left:34px;padding-right:34px}.temp{font-size:112px}}
+</style>
+</head>
+<body>
+<div class="scene" id="scene"><div class="stars"></div><div class="sun"></div><div class="moon">☾</div><div class="cloud">☁</div><div class="cloud two">☁</div></div><div class="rain" id="rain"></div>
+<main class="app">
+<div class="content">
+<header class="top"><div class="brand">◉ &nbsp; ATMOS</div><div class="live" id="status">● LIVE WEATHER</div></header>
+<div class="cityline"><div><div class="eyebrow">ПОГОДА В ТВОЁМ ГОРОДЕ</div><div class="city" id="city">Франкфурт-на-Майне</div><div class="date" id="date">Загружаем данные…</div></div><button class="refresh" id="refresh" aria-label="Обновить">↻</button></div>
+<div class="search"><input id="search" placeholder="🔍  Найти город…" autocomplete="off"><button class="btn" id="find">Найти</button></div><div class="message" id="message">Подключаемся к погодному сервису…</div>
+<div class="hero"><div class="condition" id="condition">Загрузка погоды</div><div class="temp"><span id="temp">—</span>°</div><div class="feels">Ощущается как <span id="feels">—</span>°</div><div class="highlow"><span>↑ <span id="max">—</span>°</span><span class="muted">↓ <span id="min">—</span>°</span></div></div>
+<div class="glass timecard"><div class="sectionhead"><span>Атмосфера дня</span><span class="muted" id="period">Сейчас</span></div><div class="muted">Перемещай время и наблюдай за небом</div><input class="range" id="time" type="range" min="0" max="23" value="12"><div class="scale"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div><div class="quick"><button class="btn" data-t="7">🌅 Утро</button><button class="btn" data-t="12">☀️ День</button><button class="btn" data-t="17">🌇 Вечер</button><button class="btn" data-t="22">🌙 Ночь</button></div></div>
+<section><div class="sectionhead"><span>Почасовой прогноз</span><span class="muted">24 часа</span></div><div class="hours" id="hours"><span class="muted">Загрузка…</span></div></section>
+<section><div class="sectionhead">Погодные показатели</div><div class="grid">
+<div class="panel"><div class="metric-label">💧 Влажность</div><div class="metric-value" id="humidity">—</div><div class="metric-note">Относительная влажность</div></div>
+<div class="panel"><div class="metric-label">💨 Ветер</div><div class="metric-value" id="wind">—</div><div class="metric-note" id="direction">км/ч</div></div>
+<div class="panel"><div class="metric-label">☀️ УФ-индекс</div><div class="metric-value" id="uv">—</div><div class="metric-note">Солнечная активность</div></div>
+<div class="panel"><div class="metric-label">🌧️ Вероятность осадков</div><div class="metric-value" id="precip">—</div><div class="metric-note">В ближайший час</div></div>
+<div class="panel"><div class="metric-label">🌫️ Облачность</div><div class="metric-value" id="cloud">—</div><div class="metric-note">Покрытие неба</div></div>
+<div class="panel"><div class="metric-label">🌡️ Давление</div><div class="metric-value" id="pressure">—</div><div class="metric-note">гПа</div></div>
+</div></section>
+<section class="glass" style="padding:16px"><div class="sectionhead">☀️ Солнце и световой день</div><div class="sunrow"><div><div class="eyebrow">ВОСХОД</div><div class="sunvalue" id="sunrise">—</div></div><div style="font-size:30px">🌄</div><div style="text-align:right"><div class="eyebrow">ЗАКАТ</div><div class="sunvalue" id="sunset">—</div></div></div><div class="bar"><div id="daybar"></div></div><div class="muted" id="daylength">Продолжительность дня</div></section>
+<section><div class="sectionhead">Прогноз на 7 дней</div><div id="days" style="margin-top:5px" class="muted">Загрузка…</div></section>
+<div class="footer">ATMOS · WEATHER DATA BY OPEN-METEO · CC BY 4.0</div>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);
+let lat=50.1109,lon=8.6821,forecast=null,manualTime=false;
+const wx=c=>c===0?['Ясно','☀️']:c<=2?['Переменная облачность','🌤️']:c===3?['Пасмурно','☁️']:[45,48].includes(c)?['Туман','🌫️']:[51,53,55,56,57].includes(c)?['Морось','🌦️']:[61,63,65,66,67,80,81,82].includes(c)?['Дождь','🌧️']:[71,73,75,77,85,86].includes(c)?['Снег','❄️']:[95,96,99].includes(c)?['Гроза','⛈️']:['Облачно','☁️'];
+const clock=s=>s?s.slice(11,16):'—';
+const datefmt=s=>new Date(s+'T12:00:00').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'});
+function setSky(h,code,isday){const night=h<6||h>=20,dawn=h>=6&&h<9,rain=[51,53,55,61,63,65,80,81,82,95,96,99].includes(code);$('scene').className='scene '+(night?'night':rain?'rainy':dawn?'dawn':isday?'day':'night');$('rain').classList.toggle('on',[51,53,55,61,63,65,80,81,82,95,96,99].includes(code));$('period').textContent=night?'Ночь':dawn?'Рассвет':h>=17?'Закат':'День'}
+function applyTime(){if(!forecast)return;let h=+$('time').value;let i=forecast.hourly.time.findIndex(t=>+t.slice(11,13)===h);if(i<0)i=0;setSky(h,forecast.hourly.weather_code[i],h>=7&&h<20)}
+async function load(){
+$('status').textContent='● ОБНОВЛЕНИЕ';$('message').textContent='Получаем актуальные данные…';
+try{
+const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&timezone=auto&forecast_days=7&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,is_day,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,daylight_duration&wind_speed_unit=kmh`;
+const r=await fetch(url);if(!r.ok)throw Error('Weather service unavailable');forecast=await r.json();const c=forecast.current,d=forecast.daily,h=forecast.hourly;
+$('temp').textContent=Math.round(c.temperature_2m);$('feels').textContent=Math.round(c.apparent_temperature);$('condition').textContent=wx(c.weather_code)[0];$('humidity').textContent=c.relative_humidity_2m+'%';$('wind').textContent=Math.round(c.wind_speed_10m);$('direction').textContent='км/ч · '+c.wind_direction_10m+'°';$('cloud').textContent=c.cloud_cover+'%';$('pressure').textContent=Math.round(c.pressure_msl);$('uv').textContent=d.uv_index_max[0];let hi=h.time.findIndex(t=>t>=c.time);if(hi<0)hi=0;$('precip').textContent=(h.precipitation_probability[hi]??0)+'%';$('max').textContent=Math.round(d.temperature_2m_max[0]);$('min').textContent=Math.round(d.temperature_2m_min[0]);
+$('sunrise').textContent=clock(d.sunrise[0]);$('sunset').textContent=clock(d.sunset[0]);let sec=d.daylight_duration[0];$('daylength').textContent=`Световой день · ${Math.floor(sec/3600)} ч ${Math.round(sec%3600/60)} мин`;
+let now=new Date(c.time),start=new Date(d.sunrise[0]),end=new Date(d.sunset[0]);$('daybar').style.width=Math.max(0,Math.min(100,(now-start)/(end-start)*100))+'%';
+$('date').textContent=new Date(c.time).toLocaleString('ru-RU',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+$('hours').innerHTML=Array.from({length:24},(_,j)=>hi+j).filter(i=>i<h.time.length).map((i,j)=>`<div class="hour"><div class="muted">${clock(h.time[i])}</div><div class="icon">${wx(h.weather_code[i])[1]}</div><div>${Math.round(h.temperature_2m[i])}°</div><div class="muted" style="font-size:10px;margin-top:7px">${h.precipitation_probability[i]??0}% осадки</div></div>`).join('');
+$('days').innerHTML=d.time.map((v,i)=>`<div class="dayrow"><span>${i===0?'Сегодня':datefmt(v)}</span><span style="font-size:21px">${wx(d.weather_code[i])[1]}</span><span class="muted" style="text-align:center">${Math.round(d.temperature_2m_min[i])}°</span><span class="right">${Math.round(d.temperature_2m_max[i])}°</span></div>`).join('');
+$('status').textContent='● LIVE';$('message').textContent='Данные обновлены · автоматически каждые 15 минут';
+if(!manualTime){$('time').value=new Date(c.time).getHours();applyTime()}
+}catch(e){$('status').textContent='● OFFLINE';$('message').textContent='Нет соединения. Проверь интернет и попробуй обновить.'}
+}
+async function searchCity(q){if(!q.trim())return;$('message').textContent='Ищем город…';try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=5&language=ru&format=json');const j=await r.json();if(!j.results?.length)throw Error('Город не найден');const p=j.results[0];lat=p.latitude;lon=p.longitude;$('city').textContent=p.name+(p.country?' · '+p.country:'');await load()}catch(e){$('message').textContent=e.message}}
+$('find').onclick=()=>searchCity($('search').value);$('search').addEventListener('keydown',e=>{if(e.key==='Enter')searchCity($('search').value)});$('refresh').onclick=load;
+$('time').addEventListener('input',()=>{manualTime=true;applyTime()});document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{$('time').value=b.dataset.t;manualTime=true;applyTime()});
+async function start(){if(navigator.geolocation){navigator.geolocation.getCurrentPosition(async p=>{lat=p.coords.latitude;lon=p.coords.longitude;try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/reverse?latitude=${lat}&longitude=${lon}&language=ru&format=json`);const j=await r.json();if(j.results?.[0])$('city').textContent=j.results[0].name}catch(e){}load()},()=>load(),{timeout:7000,maximumAge:600000})}else load()}
+start();setInterval(load,900000);
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
